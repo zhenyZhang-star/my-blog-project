@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>技术博客</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>我的技术博客</h1>
+        <nav>
+            <a href="index.html">首页</a>
+            <a href="about.html">关于</a>
+        </nav>
+    </header>
+
+    <div id="articles" class="container">
+        <!-- 文章列表将通过JavaScript动态加载 -->
+    </div>
+
+    <!-- 先引入Supabase库 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // 等待Supabase库完全加载
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 确保supabase对象已存在
+            if (!window.supabase) {
+                console.error('Supabase库未加载！');
+                return;
+            }
+
+            // 配置Supabase
+            const supabaseUrl = 'https://exhxxhcxvozqmtiwwnan.supabase.co';
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4aHh4aGN4dm96cW10aXd3bmFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI4Mjk5MDYsImV4cCI6MjA3ODQwNTkwNn0.ItwFq1GtCrAfUn_p8QI7wC1wDdTcWaS7IOvI-mCedvM';
+            
+            // 创建客户端
+            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+            console.log('Supabase初始化完成');
+
+            // 加载文章
+            await loadArticles(supabase);
+        });
+
+        // 加载文章函数（接受supabase参数）
+        async function loadArticles(supabaseClient) {
+            console.log('开始获取文章数据...');
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('posts')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    console.error('获取文章错误:', error);
+                    document.getElementById('articles').innerHTML = '<p>加载失败: ' + error.message + '</p>';
+                    return;
+                }
+
+                console.log('获取到的文章数据:', data);
+
+                const articlesContainer = document.getElementById('articles');
+                if (articlesContainer) {
+                    if (data && data.length > 0) {
+                        articlesContainer.innerHTML = data.map(article => {
+                            // 时间修复：UTC时间转北京时间
+                            const utcDate = new Date(article.created_at);
+                            const beijingTime = new Date(utcDate.getTime() + 8 * 60 * 60 * 1000);
+                            const timeString = beijingTime.toLocaleString('zh-CN');
+                            
+                            return `
+                                <div class="article-card">
+                                    <h2>${article.title || '无标题'}</h2>
+                                    <p>${(article.content || '无内容').substring(0, 100)}...</p>
+                                    <small>发布时间（北京时间）: ${timeString}</small>
+                                    <br>
+                                    <a href="article.html?id=${article.id}">阅读更多</a>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        articlesContainer.innerHTML = '<p>暂无文章，但数据库连接正常！请添加数据测试。</p>';
+                    }
+                }
+            } catch (err) {
+                console.error('加载文章异常:', err);
+                document.getElementById('articles').innerHTML = '<p>脚本执行错误，请检查控制台</p>';
+            }
+        }
+    </script>
+</body>
+</html>

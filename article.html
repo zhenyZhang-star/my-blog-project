@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>文章详情</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>文章详情</h1>
+        <nav>
+            <a href="index.html">返回首页</a>
+        </nav>
+    </header>
+
+    <div id="article-content" class="container">
+        <!-- 文章内容将通过JavaScript动态加载 -->
+    </div>
+
+    <div id="comments" class="container">
+        <h3>评论区</h3>
+        <div id="comments-list"></div>
+        <form id="comment-form">
+            <input type="text" id="author" placeholder="你的名字" required>
+            <textarea id="comment" placeholder="输入评论..." required></textarea>
+            <button type="submit">提交评论</button>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
